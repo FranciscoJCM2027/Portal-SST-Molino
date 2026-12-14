@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SST Molinos & DS 44 | Plataforma Operativa 8 APR</title>
+<style>
+  :root {
+    --primary: #0f2942;
+    --secondary: #1e4e79;
+    --teal: #0f766e;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --green-bg: #dcfce7;
+    --green-txt: #166534;
+    --amber-bg: #fef3c7;
+    --amber-txt: #92400e;
+    --red-bg: #fee2e2;
+    --red-txt: #991b1b;
+    --blue-bg: #dbeafe;
+    --blue-txt: #1e40af;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 18px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(15,41,66,0.18);
+  }
+  header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.3px; }
+  header p { margin: 4px 0 0; font-size: 0.85rem; color: #cbd5e1; }
+  .badge-env {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .container { max-width: 1280px; margin: 22px auto; padding: 0 20px; }
+  .control-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    align-items: end;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .field label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  select, input[type="text"], input[type="date"] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: #f8fafc;
+  }
+  select:focus, input:focus { outline: none; border-color: var(--secondary); background: #fff; }
+  .btn-primary {
+    background: var(--teal);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: #115e59; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-left: 4px solid var(--secondary);
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .kpi-card .lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .kpi-card .val { font-size: 1.55rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+  .kpi-card .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .panel h2 { margin: 0 0 14px; font-size: 1.05rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th { background: #f8fafc; color: var(--muted); font-weight: 700; text-align: left; padding: 10px; border-bottom: 2px solid var(--border); font-size: 0.78rem; text-transform: uppercase; }
+  td { padding: 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+  tr:hover td { background: #f8fafc; }
+  .pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .pill-ok { background: var(--green-bg); color: var(--green-txt); }
+  .pill-rev { background: var(--blue-bg); color: var(--blue-txt); }
+  .pill-pen { background: var(--amber-bg); color: var(--amber-txt); }
+  .pill-atr { background: var(--red-bg); color: var(--red-txt); }
+  .upload-btn {
+    background: #eff6ff;
+    color: var(--secondary);
+    border: 1px solid #bfdbfe;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .upload-btn:hover { background: #dbeafe; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .dropzone {
+    border: 2px dashed #94a3b8;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .dropzone:hover { border-color: var(--teal); background: #f0fdfa; }
+  .file-chip {
+    display: inline-block;
+    margin-top: 6px;
+    background: #e2e8f0;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--primary);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>SST MOLINOS &amp; DS N° 44 — Portal Operativo 8 APR</h1>
+    <p>Gestión Semanal de Controles Críticos, Cumplimiento Legal y Carga Documental en Terreno</p>
+  </div>
+  <span class="badge-env">Prototipo Web App v1.0 | Planta Concentradora</span>
+</header>
+
+<div class="container">
+  <!-- Selector Bar -->
+  <div class="control-bar">
+    <div class="field">
+      <label>Asesor en Prevención (APR)</label>
+      <select id="aprSelect" onchange="renderApp()"></select>
+    </div>
+    <div class="field">
+      <label>Semana de Gestión</label>
+      <select id="weekSelect" onchange="renderApp()">
+        <option value="Semana 1">Semana 1 (En Curso)</option>
+        <option value="Semana 2">Semana 2 (Planificada)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Filtrar por Estado</label>
+      <select id="statusFilter" onchange="renderApp()">
+        <option value="TODOS">Todos los Estados</option>
+        <option value="Cargado OK">Cargado OK</option>
+        <option value="En Revisión">En Revisión</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="Atrasado">Atrasado</option>
+      </select>
+    </div>
+    <div>
+      <button class="btn-primary" style="width:100%" onclick="exportCSV()">Exportar Reporte CSV (Excel / BI)</button>
+    </div>
+  </div>
+
+  <!-- Dynamic KPIs -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Task & Document Table -->
+    <div class="panel">
+      <h2 id="tableTitle">Actividades y Evidencias Documentales</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Norma / Área</th>
+              <th>Actividad Obligatoria</th>
+              <th>Documento Cargado</th>
+              <th>Límite</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tasksBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Upload & New Activity Form -->
+    <div class="panel">
+      <h2>Cargar Documento / Registrar Actividad</h2>
+      <div class="form-group">
+        <label>Tipo de Actividad / Pilar DS 44</label>
+        <select id="newCategory">
+          <option value="Control Crítico Molino (LOTO / Izaje)">Control Crítico Molino (LOTO / Izaje)</option>
+          <option value="Espacio Confinado / Enlainadora">Espacio Confinado / Enlainadora</option>
+          <option value="DS 44 Art. 22-25 (IRL / Inducción)">DS 44 Art. 22-25 (IRL / Inducción)</option>
+          <option value="DS 44 Art. 14-18 (Matriz IPER Género)">DS 44 Art. 14-18 (Matriz IPER Género)</option>
+          <option value="DS 44 Art. 55-60 (Salud / PLANESI / PREXOR)">DS 44 Art. 55-60 (Salud / PLANESI / PREXOR)</option>
+          <option value="DS 44 Art. 61-65 (Emergencias y Rescate)">DS 44 Art. 61-65 (Emergencias y Rescate)</option>
+          <option value="Gestión de Hallazgos / Stop Work">Gestión de Hallazgos / Stop Work</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Descripción de la Actividad</label>
+        <input type="text" id="newDesc" placeholder="Ej. Verificación bloqueo LOTO molino SAG #1">
+      </div>
+      <div class="form-group">
+        <label>Fecha Límite de Cumplimiento</label>
+        <input type="date" id="newDate" value="2026-12-18">
+      </div>
+      <div class="form-group">
+        <label>Adjuntar Evidencia Documental (PDF, XLSX, JPG)</label>
+        <div class="dropzone" onclick="document.getElementById('fileInput').click()">
+          Haz clic para seleccionar archivo o evidencia fotográfica
+          <div id="selectedFileName" class="file-chip" style="display:none;"></div>
+        </div>
+        <input type="file" id="fileInput" style="display:none;" onchange="handleFilePick(this)">
+      </div>
+      <button class="btn-primary" style="width:100%; margin-top:6px;" onclick="addNewTask()">Guardar y Cargar Evidencia</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastMsg"></div>
+
+<script>
+const advisors = [
+  { id: "APR-01", name: "Carlos Mendoza", cell: "Célula A - Terreno Turno A", ivcc: 98.3, tceh: 95.2, nota: 4.60, box: "9. Estrella" },
+  { id: "APR-02", name: "Daniela Rojas", cell: "Célula A - Terreno Turno A", ivcc: 93.3, tceh: 89.5, nota: 3.95, box: "5. Núcleo Sólido" },
+  { id: "APR-03", name: "Javier Morales", cell: "Célula B - Terreno Turno B", ivcc: 88.3, tceh: 82.9, nota: 3.48, box: "5. Núcleo Sólido" },
+  { id: "APR-04", name: "Felipe Castillo", cell: "Célula B - Turno B (PIP 30d)", ivcc: 71.7, tceh: 63.3, nota: 2.36, box: "1. Riesgo Crítico / PIP" },
+  { id: "APR-05", name: "Valentina Soto", cell: "Célula C - Salud Ocupacional", ivcc: 95.0, tceh: 92.9, nota: 4.14, box: "6. Profesional Clave" },
+  { id: "APR-06", name: "Rodrigo Contreras", cell: "Célula D - Legal & DS N° 44", ivcc: 97.1, tceh: 93.8, nota: 4.39, box: "9. Estrella" },
+  { id: "APR-07", name: "Matías Herrera", cell: "Célula E - Izajes & Emergencias", ivcc: 90.0, tceh: 82.4, nota: 3.44, box: "8. En Ascenso" },
+  { id: "APR-08", name: "Camila Navarro", cell: "Célula F - Datos & Capacitación", ivcc: 96.7, tceh: 96.0, nota: 4.57, box: "9. Estrella" }
+];
+
+let tasks = [
+  { id: "TSK-001", apr: "APR-01", week: "Semana 1", cat: "Control Crítico Molino", desc: "Auditoría bloqueo LOTO y energía cero antes de ingreso a cilindro", doc: "Checklist_LOTO_Firmado.pdf", limit: "2026-12-15", status: "Cargado OK" },
+  { id: "TSK-002", apr: "APR-01", week: "Semana 1", cat: "Control Crítico Molino", desc: "Inspección maniobra izaje de corazas y línea de fuego", doc: "Permiso_Izaje_Critico_SAG.pdf", limit: "2026-12-16", status: "Cargado OK" },
+  { id: "TSK-003", apr: "APR-01", week: "Semana 1", cat: "DS 44 Art. 22-25 (IRL)", desc: "Difusión riesgos específicos enlainadora Turno A", doc: "Registro_IRL_TurnoA.pdf", limit: "2026-12-17", status: "En Revisión" },
+  { id: "TSK-004", apr: "APR-01", week: "Semana 2", cat: "Gestión Hallazgos", desc: "Auditoría cruzada cierre hallazgos críticos parada", doc: "Sin archivo adjunto", limit: "2026-12-22", status: "Pendiente" },
+
+  { id: "TSK-005", apr: "APR-02", week: "Semana 1", cat: "Control Crítico Molino", desc: "Verificación seguridad operacional enlainadora SAG", doc: "Checklist_Enlainadora.pdf", limit: "2026-12-15", status: "Cargado OK" },
+  { id: "TSK-006", apr: "APR-02", week: "Semana 1", cat: "Espacio Confinado", desc: "Medición continua de gases y control loro vivo", doc: "Registro_Gases_Molino.pdf", limit: "2026-12-16", status: "Cargado OK" },
+  { id: "TSK-007", apr: "APR-02", week: "Semana 1", cat: "Trabajo en Altura", desc: "Inspección líneas de vida y puntos de anclaje", doc: "Sin archivo adjunto", limit: "2026-12-18", status: "Pendiente" },
+
+  { id: "TSK-008", apr: "APR-03", week: "Semana 1", cat: "Control Crítico Molino", desc: "Auditoría nocturna bloqueo LOTO y señalética", doc: "Check_LOTO_Noche.pdf", limit: "2026-12-15", status: "Cargado OK" },
+  { id: "TSK-009", apr: "APR-03", week: "Semana 1", cat: "Gestión Hallazgos", desc: "Cierre en plazo hallazgos levantados turno B", doc: "Sin archivo adjunto", limit: "2026-12-16", status: "Atrasado" },
+
+  { id: "TSK-010", apr: "APR-04", week: "Semana 1", cat: "PIP - Rutina Datos", desc: "Carga diaria verificaciones antes cierre turno B", doc: "Log_App_Diaria_W1.pdf", limit: "2026-12-15", status: "Cargado OK" },
+  { id: "TSK-011", apr: "APR-04", week: "Semana 1", cat: "Gestión Hallazgos", desc: "Verificación física cierre 3 hallazgos vencidos", doc: "Sin archivo adjunto", limit: "2026-12-16", status: "Atrasado" },
+  { id: "TSK-012", apr: "APR-04", week: "Semana 1", cat: "PIP - Seguimiento", desc: "Revisión semanal avance PIP 30 días con Jefatura", doc: "Sin archivo adjunto", limit: "2026-12-20", status: "Pendiente" },
+
+  { id: "TSK-013", apr: "APR-05", week: "Semana 1", cat: "DS 44 Art. 55-60", desc: "Actualización nómina expuestos Sílice PLANESI y Ruido PREXOR", doc: "Nomina_Vigilancia_W1.xlsx", limit: "2026-12-15", status: "Cargado OK" },
+  { id: "TSK-014", apr: "APR-05", week: "Semana 1", cat: "Salud Ocupacional", desc: "Verificación vigencia exámenes altura física parada", doc: "Certificados_Aptitud.pdf", limit: "2026-12-17", status: "En Revisión" },
+
+  { id: "TSK-015", apr: "APR-06", week: "Semana 1", cat: "DS 44 Art. 14-18", desc: "Actualización Matriz IPER con enfoque de género molinos", doc: "Matriz_IPER_DS44_v3.xlsx", limit: "2026-12-15", status: "Cargado OK" },
+  { id: "TSK-016", apr: "APR-06", week: "Semana 1", cat: "DS 44 Art. 32-54", desc: "Acta reunión ordinaria Comité Paritario (CPHS)", doc: "Acta_CPHS_Dic2026.pdf", limit: "2026-12-16", status: "Cargado OK" },
+
+  { id: "TSK-017", apr: "APR-07", week: "Semana 1", cat: "Izajes Críticos", desc: "Certificación código color eslingas, grilletes y tecles", doc: "Check_Rigging_Molino.pdf", limit: "2026-12-15", status: "Cargado OK" },
+  { id: "TSK-018", apr: "APR-07", week: "Semana 1", cat: "DS 44 Art. 61-65", desc: "Simulacro rescate en espacio confinado interior molino", doc: "Sin archivo adjunto", limit: "2026-12-18", status: "Pendiente" },
+
+  { id: "TSK-019", apr: "APR-08", week: "Semana 1", cat: "DS 44 Art. 22-25", desc: "Control 100% inducciones IRL específicas pre-ingreso", doc: "Base_IRL_Parada_W1.xlsx", limit: "2026-12-15", status: "Cargado OK" },
+  { id: "TSK-020", apr: "APR-08", week: "Semana 1", cat: "Analítica Datos", desc: "Actualización Torre Control Power BI y Pareto 80/20", doc: "Reporte_Pareto_BI_W1.pdf", limit: "2026-12-16", status: "Cargado OK" }
+];
+
+let pickedFile = "";
+
+function init() {
+  const sel = document.getElementById("aprSelect");
+  advisors.forEach(a => {
+    const opt = document.createElement("option");
+    opt.value = a.id;
+    opt.textContent = `${a.id} | ${a.name} (${a.cell})`;
+    sel.appendChild(opt);
+  });
+  renderApp();
+}
+
+function getPillClass(status) {
+  if (status === "Cargado OK") return "pill pill-ok";
+  if (status === "En Revisión") return "pill pill-rev";
+  if (status === "Pendiente") return "pill pill-pen";
+  return "pill pill-atr";
+}
+
+function renderApp() {
+  const aprId = document.getElementById("aprSelect").value;
+  const week = document.getElementById("weekSelect").value;
+  const statusF = document.getElementById("statusFilter").value;
+  const adv = advisors.find(a => a.id === aprId);
+
+  const filtered = tasks.filter(t =>
+    t.apr === aprId &&
+    t.week === week &&
+    (statusF === "TODOS" || t.status === statusF)
+  );
+
+  const allWeekTasks = tasks.filter(t => t.apr === aprId && t.week === week);
+  const doneCount = allWeekTasks.filter(t => t.status === "Cargado OK").length;
+  const compPct = allWeekTasks.length ? Math.round((doneCount / allWeekTasks.length) * 100) : 0;
+
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="kpi-card">
+      <div class="lbl">Célula y Rol</div>
+      <div class="val" style="font-size:1.05rem; margin-top:8px;">${adv.cell}</div>
+      <div class="sub">Clasificación: <strong>${adv.box}</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="lbl">Cumplimiento Documental (${week})</div>
+      <div class="val">${compPct}%</div>
+      <div class="sub">${doneCount} de ${allWeekTasks.length} entregables cargados OK</div>
+    </div>
+    <div class="kpi-card">
+      <div class="lbl">IVCC Terreno (Meta >= 95%)</div>
+      <div class="val">${adv.ivcc.toFixed(1)}%</div>
+      <div class="sub">Verificación Controles Críticos</div>
+    </div>
+    <div class="kpi-card">
+      <div class="lbl">TCEH Plazo (Meta >= 90%)</div>
+      <div class="val">${adv.tceh.toFixed(1)}%</div>
+      <div class="sub">Nota Trimestral: <strong>${adv.nota.toFixed(2)} / 5,00</strong></div>
+    </div>
+  `;
+
+  document.getElementById("tableTitle").textContent = `Actividades y Carga Documental — ${adv.name} (${week})`;
+
+  const tbody = document.getElementById("tasksBody");
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:20px;">No hay actividades registradas para este filtro.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(t => `
+    <tr>
+      <td><strong>${t.id}</strong></td>
+      <td><span style="font-size:0.8rem; font-weight:600; color:#1e4e79;">${t.cat}</span></td>
+      <td>${t.desc}</td>
+      <td><span class="file-chip">${t.doc}</span></td>
+      <td>${t.limit}</td>
+      <td><span class="${getPillClass(t.status)}">${t.status}</span></td>
+      <td>
+        <button class="upload-btn" onclick="quickUpload('${t.id}')">Subir / Validar</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function handleFilePick(input) {
+  if (input.files && input.files[0]) {
+    pickedFile = input.files[0].name;
+    const chip = document.getElementById("selectedFileName");
+    chip.textContent = "Archivo seleccionado: " + pickedFile;
+    chip.style.display = "inline-block";
+  }
+}
+
+function quickUpload(taskId) {
+  const t = tasks.find(x => x.id === taskId);
+  if (!t) return;
+  const mockName = `Evidencia_${t.id}_${new Date().toISOString().slice(0,10)}.pdf`;
+  t.doc = mockName;
+  t.status = "Cargado OK";
+  renderApp();
+  showToast(`Documento "${mockName}" cargado y validado para ${t.id}.`);
+}
+
+function addNewTask() {
+  const aprId = document.getElementById("aprSelect").value;
+  const week = document.getElementById("weekSelect").value;
+  const cat = document.getElementById("newCategory").value;
+  const desc = document.getElementById("newDesc").value.trim();
+  const limit = document.getElementById("newDate").value;
+
+  if (!desc) {
+    showToast("Ingrese la descripción de la actividad antes de guardar.");
+    return;
+  }
+
+  const newId = "TSK-" + String(tasks.length + 1).padStart(3, "0");
+  const hasFile = pickedFile !== "";
+  tasks.unshift({
+    id: newId,
+    apr: aprId,
+    week: week,
+    cat: cat,
+    desc: desc,
+    doc: hasFile ? pickedFile : "Sin archivo adjunto",
+    limit: limit || "2026-12-20",
+    status: hasFile ? "Cargado OK" : "Pendiente"
+  });
+
+  document.getElementById("newDesc").value = "";
+  pickedFile = "";
+  document.getElementById("selectedFileName").style.display = "none";
+  renderApp();
+  showToast(`Actividad ${newId} registrada correctamente.`);
+}
+
+function exportCSV() {
+  const headers = ["ID_Tarea", "APR_ID", "Asesor", "Semana", "Categoria", "Actividad", "Documento", "Fecha_Limite", "Estado"];
+  const rows = tasks.map(t => {
+    const adv = advisors.find(a => a.id === t.apr);
+    return [t.id, t.apr, adv ? adv.name : "", t.week, t.cat, t.desc, t.doc, t.limit, t.status]
+      .map(v => `"${String(v).replace(/"/g, '""')}"`).join(",");
+  });
+  const csv = "﻿" + [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Cumplimiento_Semanal_8_APR_DS44.csv";
+  a.click();
+  showToast("Reporte CSV exportado para Excel / Power BI.");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toastMsg");
+  el.textContent = msg;
+  el.style.display = "block";
+  setTimeout(() => { el.style.display = "none"; }, 3200);
+}
+
+init();
+</script>
+</body>
+</html>
